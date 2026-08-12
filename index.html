@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cozinha Pro v2</title>
+    <!-- Configurações para PWA básico -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0f1115">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f1115 0%, #15181e 100%);
+            --panel-bg: rgba(26, 29, 36, 0.75);
+            --panel-border: rgba(255, 255, 255, 0.05);
+            --accent: #10b981; 
+            --accent-glow: rgba(16, 185, 129, 0.15);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --danger: #ef4444;
+            --danger-glow: rgba(239, 68, 68, 0.15);
+            --star-color: #fbbf24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            padding: 20px 16px 120px 16px;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        header p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Config Box & Inputs */
+        .config-box {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--panel-border);
+            padding: 16px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .input-group {
+            margin-bottom: 12px;
+        }
+        .input-group:last-child { margin-bottom: 0; }
+
+        label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            color: var(--text-muted);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(0, 0, 0, 0.2);
+            color: #fff;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        /* Templates Rápidos */
+        .template-section {
+            margin-bottom: 24px;
+        }
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .btn-template {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--panel-border);
+            color: var(--text-main);
+            padding: 10px 6px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        .btn-template:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--text-muted);
+        }
+
+        /* Barra de Busca */
+        .search-container {
+            margin-bottom: 24px;
+        }
+        .search-input {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            padding-left: 40px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%239ca3af' class='bi bi-search' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: 14px center;
+        }
+
+        /* Categorias */
+        .category-block {
+            margin-bottom: 24px;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 0 4px;
+        }
+
+        .category-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .category-color-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .category-color-resfriados { background: #3b82f6; }
+        .category-color-secos { background: #f59e0b; }
+        .category-color-embalagens { background: #a855f7; }
+
+        .btn-add-item {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-main);
+            border: 1px solid var(--panel-border);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* Cards dos Itens */
+        .item-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--panel-bg);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--panel-border);
+            transition: all 0.2s ease;
+        }
+
+        .item-row.selected {
+            border-color: var(--accent);
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.06) 0%, rgba(26, 29, 36, 0.85) 100%);
+        }
+
+        .item-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-grow: 1;
+            cursor: pointer;
+        }
+
+        .checkbox-container {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .item-row.selected .checkbox-container {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .checkbox-container svg {
+            width: 12px;
+            height: 12px;
+            fill: none;
+            stroke: #121212;
+            stroke-width: 3px;
+            display: none;
+        }
+
+        .item-row.selected .checkbox-container svg {
+            display: block;
+        }
+
+        .item-name {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .item-row.selected .item-name {
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .item-unit {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-left: 4px;
+        }
+
+        /* Estrela de Favorito */
+        .btn-fav {
+            background: transparent;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            filter: grayscale(100%);
+            opacity: 0.3;
+            transition: all 0.2s;
+        }
+        .btn-fav.active {
+            filter: grayscale(0%);
+            opacity: 1;
+        }
+
+        /* Controles de Quantidade Inteligente */
+        .item-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .qty-control {
+            display: none;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .item-row.selected .qty-control {
+            display: flex;
+        }
+
+        .qty-btn {
+            background: transparent;
+            border: none;
+            color: #fff;
+            width: 28px;
+            height: 28px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .qty-btn:active {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .qty-input {
+            width: 35px;
+            border: none;
+            background: transparent;
+            text-align: center;
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 0;
+        }
+        .qty-input:focus { box-shadow: none; }
+
+        /* Botões de Ação Rápida (Surgem no Hover) */
+        .mgmt-btns {
+            display: flex;
+            gap: 2px;
+            opacity: 0.15;
+            transition: opacity 0.2s;
+        }
+        .item-row:hover .mgmt-btns {
+            opacity: 1;
+        }
+        .btn-mgmt {
+            background: transparent;
+            border: none;
+            width: 26px;
+            height: 26px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+        }
+        .btn-mgmt:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Modais Customizados */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-box {
+            background: #181b22;
+            border: 1px solid var(--panel-border);
+            width: 100%;
+            max-width: 400px;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+            animation: modalUp 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes modalUp {
+            from { transform: translateY(15px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .modal-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #fff;
+        }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .btn-modal {
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+        }
+        .btn-modal-cancel {
+            background: rgba(255,255,255,0.05);
+            color: var(--text-main);
+        }
+        .btn-modal-save {
+            background: var(--accent);
+            color: #121212;
+        }
+        .btn-modal-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        /* Toast de Notificação */
+        .toast-container {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 12px 24px;
+            border-radius: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 600;
+            z-index: 2000;
+            display: none;
+            animation: toastIn 0.2s ease, toastOut 0.2s ease 2.3s forwards;
+            white-space: nowrap;
+        }
+        @keyframes toastIn { from { bottom: 70px; opacity: 0; } to { bottom: 90px; opacity: 1; } }
+        @keyframes toastOut { from { opacity: 1; } to { opacity: 0; } }
+
+        /* Rodapé Fixo */
+        .footer-action {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: linear-gradient(to top, #0f1115 80%, rgba(15, 17, 21, 0) 100%);
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .btn-send {
+            pointer-events: auto;
+            background-color: var(--accent);
+            color: #0b0d11;
+            border: none;
+            padding: 14px;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            width: 100%;
+            max-width: 468px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.2s;
+        }
+
+        .btn-send:hover {
+            background-color: #059669;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header>
+            <h1>⚡ Cozinha Pro</h1>
+            <p>Seu assistente rápido de pedidos de insumos</p>
+        </header>
+
+        <!-- WhatsApp da Gerente -->
+        <div class="config-box">
+            <label for="phone">WhatsApp de Destino</label>
+            <input type="tel" id="phone" placeholder="Ex: 11999999999">
+        </div>
+
+        <!-- Templates Rápidos -->
+        <div class="template-section">
+            <label>Rotinas Inteligentes</label>
+            <div class="template-grid">
+                <button class="btn-template" onclick="applyTemplate('abertura')">🍣 Abertura</button>
+                <button class="btn-template" onclick="applyTemplate('fechamento')">🧹 Fechamento</button>
+                <button class="btn-template" onclick="applyTemplate('semanal')">🚚 Semanal</button>
+            </div>
+        </div>
+
+        <!-- Campo de Busca -->
+        <div class="search-container">
+            <input type="text" id="search" class="search-input" placeholder="Buscar insumo rápido..." oninput="filtrarItens()">
+        </div>
+
+        <!-- Listas Dinâmicas de Categorias -->
+        <div class="category-block">
+            <div class="category-header">
+                <span class="category-title">
+                    <span class="category-color-dot category-color-resfriados"></span>
+                    🥩 Resfriados & Proteínas
+                </span>
+                <button class="btn-add-item" onclick="openAddModal('resfriados')">+ Novo</button>
+            </div>
+            <div class="items-list" id="resfriados-list"></div>
+        </div>
+
+        <div class="category-block">
+            <div class="category-header">
+                <span class="category-title">
+                    <span class="category-color-dot category-color-secos"></span>
+                    🌾 Secos & Mercearia
+                </span>
+                <button class="btn-add-item" onclick="openAddModal('secos')">+ Novo</button>
+            </div>
+            <div class="items-list" id="secos-list"></div>
+        </div>
+
+        <div class="category-block">
+            <div class="category-header">
+                <span class="category-title">
+                    <span class="category-color-dot category-color-embalagens"></span>
+                    📦 Embalagens & Limpeza
+                </span>
+                <button class="btn-add-item" onclick="openAddModal('embalagens')">+ Novo</button>
+            </div>
+            <div class="items-list" id="embalagens-list"></div>
+        </div>
+    </div>
+
+    <!-- Rodapé -->
+    <div class="footer-action">
+        <button class="btn-send" onclick="enviarPedido()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            Enviar para o WhatsApp
+        </button>
+    </div>
+
+    <!-- ==================== MODAIS CUSTOMIZADOS ==================== -->
+    
+    <!-- Modal de Cadastro / Edição -->
+    <div class="modal-overlay" id="item-modal">
+        <div class="modal-box">
+            <div class="modal-title" id="modal-title-text">Cadastrar Insumo</div>
+            <div class="input-group">
+                <label>Nome do Insumo</label>
+                <input type="text" id="modal-item-name" placeholder="Ex: Salmão Fresco">
+            </div>
+            <div class="input-group">
+                <label>Unidade de Medida</label>
+                <select id="modal-item-unit">
+                    <option value="kg">Quilo (kg)</option>
+                    <option value="un">Unidade (un)</option>
+                    <option value="pct">Pacote (pct)</option>
+                    <option value="l">Litro (l)</option>
+                    <option value="cx">Caixa (cx)</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal btn-modal-cancel" onclick="closeModal('item-modal')">Cancelar</button>
+                <button class="btn-modal btn-modal-save" id="btn-modal-save-action">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação de Exclusão -->
+    <div class="modal-overlay" id="confirm-modal">
+        <div class="modal-box">
+            <div class="modal-title" style="color: var(--danger);">Excluir item?</div>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px;" id="confirm-modal-text">Você tem certeza que deseja remover este item permanentemente da sua lista?</p>
+            <div class="modal-footer">
+                <button class="btn-modal btn-modal-cancel" onclick="closeModal('confirm-modal')">Cancelar</button>
+                <button class="btn-modal btn-modal-danger" id="btn-confirm-delete-action">Remover</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast de Notificação -->
+    <div class="toast-container" id="toast">Item atualizado com sucesso!</div>
+
+    <script>
+        // Banco de dados inicial com estrutura rica (favoritos e unidades)
+        const dbInicial = {
+            resfriados: [
+                { nome: "Salmão", unit: "kg", fav: true, sel: false, qty: 1 },
+                { nome: "Atum", unit: "kg", fav: true, sel: false, qty: 1 },
+                { nome: "Cream Cheese", unit: "un", fav: true, sel: false, qty: 1 },
+                { nome: "Camarão", unit: "kg", fav: false, sel: false, qty: 1 }
+            ],
+            secos: [
+                { nome: "Arroz Japonês", unit: "kg", fav: true, sel: false, qty: 1 },
+                { nome: "Molho Shoyu", unit: "l", fav: true, sel: false, qty: 1 },
+                { nome: "Alga Nori", unit: "pct", fav: true, sel: false, qty: 1 },
+                { nome: "Farinha Panko", unit: "kg", fav: false, sel: false, qty: 1 }
+            ],
+            embalagens: [
+                { nome: "Marmita Viagem", unit: "cx", fav: false, sel: false, qty: 1 },
+                { nome: "Sacola P", unit: "pct", fav: false, sel: false, qty: 1 },
+                { nome: "Papel Toalha", unit: "un", fav: true, sel: false, qty: 1 }
+            ]
+        };
+
+        let db = JSON.parse(localStorage.getItem('cozinha_pro_db')) || dbInicial;
+
+        // Persistência do Telefone
+        const phoneInput = document.getElementById('phone');
+        phoneInput.value = localStorage.getItem('gerente_phone') || '';
+        phoneInput.addEventListener('input', (e) => {
+            localStorage.setItem('gerente_phone', e.target.value);
+        });
+
+        function saveDB() {
+            localStorage.setItem('cozinha_pro_db', JSON.stringify(db));
+        }
+
+        // Renderização Ordenando Favoritos para o topo
+        function renderAll() {
+            renderCategory('resfriados', 'resfriados-list');
+            renderCategory('secos', 'secos-list');
+            renderCategory('embalagens', 'embalagens-list');
+        }
+
+        function renderCategory(key, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            // Ordena favoritos primeiro, depois ordem alfabética
+            const listSorted = [...db[key]].map((item, originalIndex) => ({ ...item, originalIndex }))
+                .sort((a, b) => {
+                    if (a.fav && !b.fav) return -1;
+                    if (!a.fav && b.fav) return 1;
+                    return a.nome.localeCompare(b.nome);
+                });
+
+            listSorted.forEach(item => {
+                const row = document.createElement('div');
+                row.className = `item-row ${item.sel ? 'selected' : ''}`;
+                row.setAttribute('data-name', item.nome.toLowerCase());
+                row.innerHTML = `
+                    <div class="item-left" onclick="toggleSelection('${key}', ${item.originalIndex})">
+                        <div class="checkbox-container">
+                            <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"></path></svg>
+                        </div>
+                        <div>
+                            <span class="item-name">${item.nome}</span>
+                            <span class="item-unit">(${item.unit})</span>
+                        </div>
+                    </div>
+                    <div class="item-actions">
+                        <div class="qty-control">
+                            <button class="qty-btn" onclick="adjustQty('${key}', ${item.originalIndex}, -1)">-</button>
+                            <input type="text" class="qty-input" value="${item.qty}" readonly>
+                            <button class="qty-btn" onclick="adjustQty('${key}', ${item.originalIndex}, 1)">+</button>
+                        </div>
+                        <button class="btn-fav ${item.fav ? 'active' : ''}" onclick="toggleFav('${key}', ${item.originalIndex})">⭐</button>
+                        <div class="mgmt-btns">
+                            <button class="btn-mgmt" onclick="openEditModal('${key}', ${item.originalIndex})">✏️</button>
+                            <button class="btn-mgmt" onclick="openDeleteModal('${key}', ${item.originalIndex})">❌</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        // Seleção e Mudança de Quantidade
+        function toggleSelection(cat, index) {
+            db[cat][index].sel = !db[cat][index].sel;
+            if (!db[cat][index].sel) db[cat][index].qty = 1; // Reseta qty se desmarcar
+            saveDB();
+            renderAll();
+        }
+
+        function adjustQty(cat, index, val) {
+            event.stopPropagation();
+            let current = parseFloat(db[cat][index].qty) || 1;
+            current = Math.max(1, current + val);
+            db[cat][index].qty = current;
+            saveDB();
+            renderAll();
+        }
+
+        function toggleFav(cat, index) {
+            event.stopPropagation();
+            db[cat][index].fav = !db[cat][index].fav;
+            saveDB();
+            renderAll();
+            showToast(db[cat][index].fav ? "Insumo favoritado!" : "Insumo desfavoritado.");
+        }
+
+        // Filtro de Busca
+        function filtrarItens() {
+            const query = document.getElementById('search').value.toLowerCase();
+            const rows = document.querySelectorAll('.item-row');
+            rows.forEach(row => {
+                const name = row.getAttribute('data-name');
+                if (name.includes(query)) {
+                    row.style.display = 'flex';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // Gerenciamento de Modais Customizados
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 2500);
+        }
+
+        // Cadastrar Novo Insumo
+        function openAddModal(cat) {
+            document.getElementById('modal-title-text').innerText = "Adicionar Insumo";
+            document.getElementById('modal-item-name').value = '';
+            document.getElementById('modal-item-unit').value = 'kg';
+            openModal('item-modal');
+
+            document.getElementById('btn-modal-save-action').onclick = function() {
+                const nome = document.getElementById('modal-item-name').value.trim();
+                const unit = document.getElementById('modal-item-unit').value;
+                if (!nome) return showToast("Digite um nome válido!");
+
+                db[cat].push({ nome, unit, fav: false, sel: true, qty: 1 });
+                saveDB();
+                renderAll();
+                closeModal('item-modal');
+                showToast("Item adicionado com sucesso!");
+            };
+        }
+
+        // Editar Insumo Existente
+        function openEditModal(cat, index) {
+            event.stopPropagation();
+            const item = db[cat][index];
+            document.getElementById('modal-title-text').innerText = "Editar Insumo";
+            document.getElementById('modal-item-name').value = item.nome;
+            document.getElementById('modal-item-unit').value = item.unit;
+            openModal('item-modal');
+
+            document.getElementById('btn-modal-save-action').onclick = function() {
+                const nome = document.getElementById('modal-item-name').value.trim();
+                const unit = document.getElementById('modal-item-unit').value;
+                if (!nome) return showToast("O nome não pode ficar vazio!");
+
+                db[cat][index].nome = nome;
+                db[cat][index].unit = unit;
+                saveDB();
+                renderAll();
+                closeModal('item-modal');
+                showToast("Item editado com sucesso!");
+            };
+        }
+
+        // Remover Insumo Definitivo
+        function openDeleteModal(cat, index) {
+            event.stopPropagation();
+            const item = db[cat][index];
+            document.getElementById('confirm-modal-text').innerText = `Deseja remover "${item.nome}" permanentemente da sua lista operacional?`;
+            openModal('confirm-modal');
+
+            document.getElementById('btn-confirm-delete-action').onclick = function() {
+                db[cat].splice(index, 1);
+                saveDB();
+                renderAll();
+                closeModal('confirm-modal');
+                showToast("Item removido.");
+            };
+        }
+
+        // Templates Operacionais Inteligentes
+        const templates = {
+            abertura: ["Salmão", "Atum", "Cream Cheese", "Arroz Japonês", "Alga Nori"],
+            fechamento: ["Papel Toalha", "Marmita Viagem", "Sacola P"],
+            semanal: ["Molho Shoyu", "Farinha Panko", "Salmão", "Atum"]
+        };
+
+        function applyTemplate(type) {
+            const listToSelect = templates[type];
+            
+            // Reseta seleções antigas
+            for (let cat in db) {
+                db[cat].forEach(item => {
+                    if (listToSelect.includes(item.nome)) {
+                        item.sel = true;
+                    } else {
+                        item.sel = false;
+                    }
+                    item.qty = 1; // Reseta qtds para a contagem nova
+                });
+            }
+            saveDB();
+            renderAll();
+            showToast(`Template ${type.toUpperCase()} aplicado!`);
+        }
+
+        // Disparo Final Formatado para Whatsapp
+        function enviarPedido() {
+            const phone = phoneInput.value.replace(/\D/g, '');
+            if (!phone) {
+                showToast("⚠️ Digite o WhatsApp de destino!");
+                window.scrollTo({top: 0, behavior: 'smooth'});
+                return;
+            }
+
+            let hasItems = false;
+            const dataAtual = new Date().toLocaleDateString('pt-BR');
+            let texto = `*📋 PEDIDO DE COMPRAS - COZINHA (${dataAtual})*\n\n`;
+            texto += `Fala, chefe! Segue a lista dos insumos que precisamos pedir hoje:\n\n`;
+
+            for (let cat in db) {
+                db[cat].forEach(item => {
+                    if (item.sel) {
+                        hasItems = true;
+                        texto += `▪️ *${item.nome}* - _Qtd: ${item.qty} ${item.unit}_\n`;
+                    }
+                });
+            }
+
+            if (!hasItems) {
+                showToast("⚠️ Selecione pelo menos um item!");
+                return;
+            }
+
+            texto += `\n⚡ _Gerado via Cozinha Pro._`;
+
+            const url = `https://api.whatsapp.com/send?phone=55${phone}&text=${encodeURIComponent(texto)}`;
+            window.open(url, '_blank');
+        }
+
+        // Render Inicial
+        renderAll();
+    </script>
+</body>
+</html>
