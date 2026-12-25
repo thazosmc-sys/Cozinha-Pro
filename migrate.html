@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0f1115"><title>Cozinha Pro — Preparação de migração</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0f1115;--panel:#1a1d24;--green:#10b981;--muted:#9ca3af}*{box-sizing:border-box}body{margin:0;padding:24px;background:var(--bg);color:#f3f4f6;font:15px system-ui;min-height:100vh}.wrap{max-width:680px;margin:5vh auto}.panel{background:var(--panel);border:1px solid #ffffff12;border-radius:16px;padding:24px}h1{margin:0 0 8px}p{color:var(--muted);line-height:1.6}.btn{background:var(--green);color:#07130f;border:0;border-radius:10px;padding:13px 18px;font-weight:800;cursor:pointer}.btn:disabled{opacity:.5;cursor:not-allowed}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#090b0e;padding:14px;border-radius:10px;color:#a7f3d0}.warning{border-left:3px solid #f59e0b;padding-left:12px}input{display:block;margin:10px 0 16px;max-width:100%}.muted{font-size:13px}
+  </style>
+</head>
+<body><main class="wrap"><section class="panel">
+  <h1>⚡ Cozinha Pro 2.0</h1><p>Preparação do banco local e migração dos dados legados.</p>
+  <p class="warning"><strong>Importante:</strong> feche outras abas do Cozinha Pro antes de executar. A migração cria uma cópia de segurança e não apaga as chaves antigas.</p>
+  <label for="legacy-file">Se o sistema antigo estava em outro endereço ou era aberto por arquivo, selecione o JSON exportado do navegador:</label>
+  <input id="legacy-file" type="file" accept="application/json,.json">
+  <button class="btn" id="migrate">Preparar banco e importar dados antigos</button>
+  <pre id="result" aria-live="polite">Aguardando ação…</pre>
+</section></main>
+<script type="module">
+import { getDatabase } from './js/database/db.js';
+import { migrateLegacyData } from './js/database/legacy-import.js';
+const button=document.querySelector('#migrate');const output=document.querySelector('#result');const fileInput=document.querySelector('#legacy-file');
+button.addEventListener('click',async()=>{button.disabled=true;output.textContent='Preparando banco…';try{let legacyPayload=null;if(fileInput.files[0]){legacyPayload=JSON.parse(await fileInput.files[0].text());if(!legacyPayload.localStorage)throw new Error('O JSON não contém o bloco localStorage esperado.');}await getDatabase();const result=await migrateLegacyData({legacyPayload});output.textContent=JSON.stringify(result,null,2);}catch(error){output.textContent=`Falha: ${error.message}`;console.error(error);}finally{button.disabled=false;}});
+</script></body></html>
